@@ -8,8 +8,8 @@
  *    every line, compressed onto the row with alternating segment backgrounds;
  *    numeric args always shown as key=value. Thinking runs collapse to one
  *    line (or nothing when "hideThinkingBlock" is true). Padded blank rows
- *    between messages/turns are removed; expanded/streaming rows keep a
- *    slightly lighter background.
+ *    between messages/turns are removed; rendered rows that keep a multi-line
+ *    body sit on a slightly lighter background.
  * C. Spacer-only containers above the editor render as nothing.
  */
 
@@ -224,7 +224,15 @@ function patchToolExecutionComponent() {
 		// Self-shell render() prepends a hard blank line; pi's y-1 mouse offset
 		// inside handleMouse stays valid after stripping it.
 		if (this.getRenderShell() === "self" && lines[0] === "") lines.shift();
-		return state.theme ? lightenToolBg(lines, state.theme) : lines;
+		if (!state.theme) return lines;
+		// The lighter background marks a row that keeps a multi-line body. Keying
+		// it on the rendered line count rather than on why the row escaped the
+		// collapse (read's image results keep pi's own single-line render) leaves
+		// every one-line row on the base colour.
+		const body = this.hasRendererDefinition()
+			? (this.getRenderShell() === "self" ? this.selfRenderContainer : this.contentBox)
+			: this.contentText;
+		return body && body.render(width).length > 1 ? lightenToolBg(lines, state.theme) : lines;
 	});
 
 	hook(proto, "handleMouse", (origHandleMouse) => function (this: any, event: any) {
