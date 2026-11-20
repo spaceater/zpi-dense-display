@@ -222,7 +222,9 @@ function patchToolExecutionComponent() {
 		if (this.__denseDisplayOneLine) return this.contentBox.render(width);
 		const lines = origRender.call(this, width);
 		// Self-shell render() prepends a hard blank line; pi's y-1 mouse offset
-		// inside handleMouse stays valid after stripping it.
+		// inside handleMouse stays valid after stripping it. Only this branch may
+		// be edited in place: it builds a fresh array, while the default shell
+		// returns Container's cached render output, which is shared across frames.
 		if (this.getRenderShell() === "self" && lines[0] === "") lines.shift();
 		if (!state.theme) return lines;
 		// The lighter background marks a row that keeps a multi-line body. Keying
